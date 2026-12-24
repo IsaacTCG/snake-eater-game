@@ -50,19 +50,6 @@ Egg egg = {
 
 size_t eaten_eggs = 0;
 
-/*
-  Other way to do this are:
-  typedef struct
-  {
-    Position position;
-  } Snakepart;
-
-  The current access is:
-  snake_part.row (or .col)
-
-  but with that form can be:
-  snake_part.position.row (or .position.col)
-*/
 typedef struct
 {
   Position position;
