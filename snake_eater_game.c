@@ -121,7 +121,7 @@ void snake_grew()
   snake.length++;
 }
 
-void set_cell_content(char *buffer, size_t *index, int row)
+void set_cell_content(char *buffer, size_t *index, size_t row)
 {
   for (size_t col = 0; col < COLS; col++)
   {
@@ -214,45 +214,61 @@ void generate_snake_body_part(size_t snake_length)
   snake.body[current_snake_body_part_index] = snake.body[previous_snake_body_part_index];
 }
 
+void move_to_up()
+{
+  snake.body[0].position.row -= 1;
+
+  if (snake.body[0].position.row < 0)
+  {
+    snake.body[0].position.row = ROWS - 1;
+  }
+}
+
+void move_to_down()
+{
+  snake.body[0].position.row += 1;
+
+  if (snake.body[0].position.row > (ROWS - 1))
+  {
+    snake.body[0].position.row = ZERO;
+  }
+}
+
+void move_to_left()
+{
+  snake.body[0].position.col -= 1;
+
+  if (snake.body[0].position.col < 0)
+  {
+    snake.body[0].position.col = COLS - 1;
+  }
+}
+
+void move_to_right()
+{
+  snake.body[0].position.col += 1;
+
+  if (snake.body[0].position.col > (COLS - 1))
+  {
+    snake.body[0].position.col = ZERO;
+  }
+}
+
 void generate_snake_head_part()
 {
   switch (snake.direction)
   {
   case DIRECTION_UP:
-    snake.body[0].position.row -= 1;
-
-    if (snake.body[0].position.row < 0)
-    {
-      snake.body[0].position.row = ROWS - 1;
-    }
-
+    move_to_up();
     break;
   case DIRECTION_DOWN:
-    snake.body[0].position.row += 1;
-
-    if (snake.body[0].position.row > (ROWS - 1))
-    {
-      snake.body[0].position.row = ZERO;
-    }
-
+    move_to_down();
     break;
   case DIRECTION_LEFT:
-    snake.body[0].position.col -= 1;
-
-    if (snake.body[0].position.col < 0)
-    {
-      snake.body[0].position.col = COLS - 1;
-    }
-
+    move_to_left();
     break;
   case DIRECTION_RIGHT:
-    snake.body[0].position.col += 1;
-
-    if (snake.body[0].position.col > (COLS - 1))
-    {
-      snake.body[0].position.col = ZERO;
-    }
-
+    move_to_right();
     break;
   }
 }
