@@ -10,10 +10,15 @@
 #define GAME_TITLE "SNAKE EATER GAME"
 
 #define ZERO 0
-#define ROWS 20
-#define COLS 40
+#define ONE 1
+#define ROWS 21
+#define COLS 41
 
-#define CELL_SYMBOL '.'
+#define VALID_CELLS ((ROWS - 1) * (COLS - 1))
+
+#define WALL_ROW_SYMBOL '-'
+#define WALL_COL_SYMBOL '|'
+#define BLANK_SYMBOL ' '
 #define SNAKE_PART_BODY_SYMBOL '@'
 #define EGG_SYMBOL '0'
 
@@ -34,8 +39,8 @@ typedef enum
 
 typedef struct
 {
-  int row;
-  int col;
+  size_t row;
+  size_t col;
 } Position;
 
 typedef struct
@@ -60,7 +65,7 @@ typedef struct
 {
   Direction direction;
   size_t length;
-  SnakePart body[ROWS * COLS];
+  SnakePart body[VALID_CELLS];
 } Snake;
 
 typedef Position InititalSnakePosition;
@@ -84,7 +89,7 @@ void reset_cursor(void)
   SetConsoleCursorPosition(console_handle, top_left);
 }
 
-bool is_current_some_snake_body_part_position(int row, int col)
+bool is_current_some_snake_body_part_position(size_t row, size_t col)
 {
   bool current_snake_position = false;
 
@@ -100,7 +105,7 @@ bool is_current_some_snake_body_part_position(int row, int col)
   return current_snake_position;
 }
 
-bool is_current_snake_head_position(int row, int col)
+bool is_current_snake_head_position(size_t row, size_t col)
 {
   return snake.body[0].position.row == row && snake.body[0].position.col == col;
 }
@@ -141,7 +146,18 @@ void set_cell_content(char *buffer, size_t *index, size_t row)
     }
     else
     {
-      buffer[(*index)++] = CELL_SYMBOL;
+      if (row == ZERO || row == ROWS - 1)
+      {
+        buffer[(*index)++] = WALL_ROW_SYMBOL;
+      }
+      else if (col == ZERO || col == COLS - 1)
+      {
+        buffer[(*index)++] = WALL_COL_SYMBOL;
+      }
+      else
+      {
+        buffer[(*index)++] = BLANK_SYMBOL;
+      }
     }
   }
 }
@@ -216,41 +232,43 @@ void generate_snake_body_part(size_t snake_length)
 
 void move_to_up()
 {
-  snake.body[0].position.row -= 1;
-
-  if (snake.body[0].position.row < 0)
+  if (snake.body[0].position.row == ONE)
   {
-    snake.body[0].position.row = ROWS - 1;
+    snake.body[0].position.row = ROWS - 2;
+    return;
   }
+
+  snake.body[0].position.row -= 1;
 }
 
 void move_to_down()
 {
   snake.body[0].position.row += 1;
 
-  if (snake.body[0].position.row > (ROWS - 1))
+  if (snake.body[0].position.row > (ROWS - 2))
   {
-    snake.body[0].position.row = ZERO;
+    snake.body[0].position.row = ONE;
   }
 }
 
 void move_to_left()
 {
-  snake.body[0].position.col -= 1;
-
-  if (snake.body[0].position.col < 0)
+  if (snake.body[0].position.col == ONE)
   {
-    snake.body[0].position.col = COLS - 1;
+    snake.body[0].position.col = COLS - 2;
+    return;
   }
+
+  snake.body[0].position.col -= 1;
 }
 
 void move_to_right()
 {
   snake.body[0].position.col += 1;
 
-  if (snake.body[0].position.col > (COLS - 1))
+  if (snake.body[0].position.col > (COLS - 2))
   {
-    snake.body[0].position.col = ZERO;
+    snake.body[0].position.col = ONE;
   }
 }
 
@@ -258,6 +276,8 @@ void generate_snake_head_part()
 {
   switch (snake.direction)
   {
+  case DIRECTION_NONE:
+    break;
   case DIRECTION_UP:
     move_to_up();
     break;
@@ -310,7 +330,7 @@ bool has_snake_collide_yourself()
 
 bool has_player_won_the_game()
 {
-  size_t cells_quantity = ROWS * COLS;
+  size_t cells_quantity = VALID_CELLS;
   return cells_quantity == snake.length;
 }
 
@@ -331,8 +351,7 @@ void render_frame(void)
 
   printf("\n=========== %s ===========\n\n", GAME_TITLE);
   printf("%s", buffer);
-  printf("\nEaten eggs: %i\n", eaten_eggs);
-  printf("Snake length: %i\n", snake.length);
+  printf("\nEaten eggs: %zu\n", eaten_eggs);
 
   if (player_won)
   {
